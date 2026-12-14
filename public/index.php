@@ -90,14 +90,14 @@ foreach (characterLines() as $line) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>textファイル書き込み型todoリスト（入力画面）</title>
+  <title>キャラカードメーカー</title>
   <link rel="stylesheet" href="css/style.css?v=<?= filemtime(__DIR__ . '/css/style.css') ?>">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
   <header>
-    <h1>キャラクターカード</h1>
+    <h1>キャラカードメーカー</h1>
   </header>
   <div class="wrap">
     <div class="card-list card-list-with-marks">

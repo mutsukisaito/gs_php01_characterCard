@@ -7,9 +7,9 @@
 
 /* 共通要素 */
 :root {
-  --color-primary: #00a6b9;
+  --color-primary: #018bae;
   --color-background: #2b2e33;
-  --color-primary-pressed: #00555e;
+  --color-primary-pressed: #00a6b9;
   --color-orange: #ff8c00;
   --color-yellow: #ffd700;
   --color-gray-200: #b8b8b8;
@@ -500,7 +500,7 @@ footer {
 
 .character-form-slider .slider-value {
   font-size: var(--text-xs);
-  color: var(--color-gray-600);
+  color: var(--color-gray-900);
 }
 
 .character-form-attributes {
@@ -528,7 +528,7 @@ footer {
   border: 0;
   border-radius: 999px;
   background: var(--color-primary);
-  color: var(--color-gray-900);
+  color: #fff;
   font-weight: 700;
   cursor: pointer;
 }
