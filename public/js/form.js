@@ -12,7 +12,7 @@ $(function () {
         max: 5,
         step: 1,
         defaultValue: 3,
-        labels: ['皆無', 'ない', '普通', 'ある', 'かなりある']
+        labels: ['低い', 'やや低い', '普通', 'やや高い', '高い']
     };
 
     // 共通の目盛り（datalist）を1つだけ生成して使い回す
@@ -52,15 +52,21 @@ $(function () {
         updateDisplay();
         $slider.on('input', updateDisplay);
     });
-    // 必須要素未入力の場合はボタン非活性
+    // 必須項目と入力上限を満たすときだけ登録できるようにする。
     const $form = $('form[action="create.php"]');
+    const photoInput = document.getElementById('photo');
+    const photoError = document.getElementById('photo-error');
 
     function updateSubmitButton() {
-        const hasPhoto = $form.find('[name="photo"]')[0].files.length > 0;
-        const hasName = $form.find('[name="charaName"]').val().trim() !== '';
-        const hasAttribute = $form.find('[name="attribute"]:checked').length > 0;
+        const photo = photoInput.files[0];
+        const isTooLarge = photo && photo.size > Number(photoInput.dataset.maxBytes);
+        const errorMessage = isTooLarge ? '画像は2 MB以下にしてください。' : '';
+        photoInput.setCustomValidity(errorMessage);
+        photoError.textContent = errorMessage;
 
-        $form.find(':submit').prop('disabled', !(hasPhoto && hasName && hasAttribute));
+        const hasName = $form.find('[name="charaName"]').val().trim() !== '';
+        const hasCatchphrase = $form.find('[name="catchphrase"]').val().trim() !== '';
+        $form.find(':submit').prop('disabled', !(hasName && hasCatchphrase && $form[0].checkValidity()));
     }
 
     $form.on('input change', updateSubmitButton);

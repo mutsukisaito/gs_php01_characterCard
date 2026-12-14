@@ -2,9 +2,31 @@
 // var_dump($_FILES['photo'] ?? null);
 // exit();
 
-$charaName = $_POST['charaName'];
+$charaName = $_POST['charaName'] ?? '';
 $photo = $_FILES['photo'] ?? null;
-$catchphrase = $_POST['catchphrase'];
+$catchphrase = $_POST['catchphrase'] ?? '';
+
+if (!is_string($charaName) || trim($charaName) === '' || !preg_match('/\A.{1,20}\z/u', $charaName)) {
+    http_response_code(422);
+    exit('キャラクター名は1〜20文字で入力してください。');
+}
+
+if (!is_string($catchphrase) || trim($catchphrase) === '' || !preg_match('/\A.{1,40}\z/u', $catchphrase)) {
+    http_response_code(422);
+    exit('決め台詞は1〜40文字で入力してください。');
+}
+
+$uploadError = $photo['error'] ?? UPLOAD_ERR_NO_FILE;
+if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE || ($photo['size'] ?? 0) > 2000000) {
+    http_response_code(413);
+    exit('画像は2 MB以下にしてください。');
+}
+
+if ($uploadError !== UPLOAD_ERR_OK) {
+    http_response_code(422);
+    exit('画像を受け取れませんでした。');
+}
+
 $ablUsability = $_POST['ablUsability'];
 $ablProactive = $_POST['ablProactive'];
 $ablEmpathy = $_POST['ablEmpathy'];
@@ -13,17 +35,12 @@ $ablSincerity = $_POST['ablSincerity'];
 $attribute = $_POST['attribute'];
 
 // 画像を保存
-if (($photo['error'] ?? null) === UPLOAD_ERR_OK) {
-    // ここで画像形式を確認して、$photoName を決める
-    $photoName = bin2hex(random_bytes(8)).'.png';
+$photoName = bin2hex(random_bytes(8)) . '.png';
+$destination = __DIR__ . '/img/uploads/' . $photoName;
 
-    $destination = __DIR__ . '/img/uploads/'.$photoName;
-
-    if (move_uploaded_file($photo['tmp_name'], $destination)) {
-        // 画像を保存できたら、$photoName も chara.txt の1行に含める
-    } else {
-        exit();
-    }
+if (!move_uploaded_file($photo['tmp_name'], $destination)) {
+    http_response_code(500);
+    exit('画像を保存できませんでした。');
 }
 
 // データ1件を1行にまとめ最後に改行

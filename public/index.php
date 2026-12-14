@@ -17,6 +17,13 @@ $attributeClasses = [
   '光' => 'cat-light',
   '闇' => 'cat-dark'
 ];
+$attributeIcons = [
+  '火' => 'fire.svg',
+  '水' => 'water.svg',
+  '風' => 'wind.svg',
+  '光' => 'light.svg',
+  '闇' => 'dark.svg'
+];
 
 $abilityLabels = [3 => '社交性', 4 => '行動力', 5 => '共感力', 6 => '冷静さ', 7 => '誠実さ'];
 $abilityAxes = implode(',', $abilityLabels);
@@ -53,12 +60,17 @@ while ($line = fgets($file)) {
   // 属性でカードカラーを変える
   $attributeKey = $parts[8] ?? '';
   $cardClass = $attributeClasses[$attributeKey] ?? '';
+  $iconFile = $attributeIcons[$attributeKey] ?? '';
+  $iconHtml = '';
+  if ($iconFile !== '') {
+    $iconHtml = "<span class=\"card-mark\"><img src=\"img/attributes/{$iconFile}\" alt=\"{$attribute}\"></span>";
+  }
 
   $characters[] = <<<HTML
     <article class="card {$cardClass}">
+      {$iconHtml}
       <div class="card-header">
         <h2 class="card-name">{$name}</h2>
-        <p class="card-attribute">{$attribute}</p>
       </div>
       <div class="card-portrait">
         {$imageHtml}
@@ -98,7 +110,7 @@ fclose($file);
     <h1>キャラクターカード</h1>
   </header>
   <div class="wrap">
-    <div class="card-list">
+    <div class="card-list card-list-with-marks">
       <?php echo implode("\n", array_reverse($characters)); ?>
     </div>
     <button type="button" id="open-form" class="floating-add"
@@ -107,51 +119,71 @@ fclose($file);
     </button>
 
     <dialog id="character-dialog" aria-labelledby="character-form-title">
-      <form action="create.php" enctype="multipart/form-data" method="POST">
-        <fieldset>
-          <legend id="character-form-title">キャラクター情報追加</legend>
+      <div class="character-dialog-heading">
+        <h2 id="character-form-title">キャラクター情報追加</h2>
+        <button type="button" id="close-form" aria-label="閉じる">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form class="character-form" action="create.php" enctype="multipart/form-data" method="POST">
+        <div class="character-form-row">
+          <label for="photo">画像 <small>2 MB以下</small></label>
           <div>
-            画像: <label for="photo">画像を選択</label>
-            <input id="photo" name="photo" type="file" accept="image/*" required>
-            <button type="submit">アップロード</button>
+            <input id="photo" name="photo" type="file" accept="image/*" data-max-bytes="2000000"
+              aria-describedby="photo-error" required>
+            <span id="photo-error" class="character-form-error" role="status"></span>
           </div>
-          <div>
-            キャラクター名: <input type="text" name="charaName" required>
+        </div>
+        <div class="character-form-row">
+          <label for="character-name">キャラクター名 <small>20文字以内</small></label>
+          <input id="character-name" type="text" name="charaName" pattern=".{1,20}" required>
+        </div>
+        <div class="character-form-row">
+          <label for="character-catchphrase">決め台詞 <small>40文字以内</small></label>
+          <input id="character-catchphrase" type="text" name="catchphrase" pattern=".{1,40}" required>
+        </div>
+        <div class="character-form-row slider-group">
+          <label for="ability-usability">社交性</label>
+          <div class="character-form-slider">
+            <input id="ability-usability" type="range" name="ablUsability"><span class="slider-value"></span>
           </div>
-          <div>
-            決め台詞: <input type="text" name="catchphrase" required>
+        </div>
+        <div class="character-form-row slider-group">
+          <label for="ability-proactive">行動力</label>
+          <div class="character-form-slider">
+            <input id="ability-proactive" type="range" name="ablProactive"><span class="slider-value"></span>
           </div>
-          <div class="slider-group">
-            <label>社交性: <input type="range" name="ablUsability"><span class="slider-value"></span></label>
+        </div>
+        <div class="character-form-row slider-group">
+          <label for="ability-empathy">共感力</label>
+          <div class="character-form-slider">
+            <input id="ability-empathy" type="range" name="ablEmpathy"><span class="slider-value"></span>
           </div>
-          <div class="slider-group">
-            <label>行動力: <input type="range" name="ablProactive"><span class="slider-value"></span></label>
+        </div>
+        <div class="character-form-row slider-group">
+          <label for="ability-calmness">冷静さ</label>
+          <div class="character-form-slider">
+            <input id="ability-calmness" type="range" name="ablCalmness"><span class="slider-value"></span>
           </div>
-          <div class="slider-group">
-            <label>共感力: <input type="range" name="ablEmpathy"><span class="slider-value"></span></label>
+        </div>
+        <div class="character-form-row slider-group">
+          <label for="ability-sincerity">誠実さ</label>
+          <div class="character-form-slider">
+            <input id="ability-sincerity" type="range" name="ablSincerity"><span class="slider-value"></span>
           </div>
-          <div class="slider-group">
-            <label>冷静さ: <input type="range" name="ablCalmness"><span class="slider-value"></span></label>
+        </div>
+        <div class="character-form-row">
+          <span id="character-attribute-label">属性</span>
+          <div class="character-form-attributes" role="radiogroup" aria-labelledby="character-attribute-label">
+            <label><input type="radio" name="attribute" value="火" required>火</label>
+            <label><input type="radio" name="attribute" value="水">水</label>
+            <label><input type="radio" name="attribute" value="風">風</label>
+            <label><input type="radio" name="attribute" value="光">光</label>
+            <label><input type="radio" name="attribute" value="闇">闇</label>
           </div>
-          <div class="slider-group">
-            <label>誠実さ: <input type="range" name="ablSincerity"><span class="slider-value"></span></label>
-          </div>
-          <div>
-            <fieldset class="radio-group">
-              <legend>属性</legend>
-              <label><input type="radio" name="attribute" value="火">火</label>
-              <label><input type="radio" name="attribute" value="水">水</label>
-              <label><input type="radio" name="attribute" value="風">風</label>
-              <label><input type="radio" name="attribute" value="光">光</label>
-              <label><input type="radio" name="attribute" value="闇">闇</label>
-            </fieldset>
-          </div>
-          <div>
-            <button>submit</button>
-          </div>
-        </fieldset>
+        </div>
+        <button type="submit" class="character-form-submit">登録</button>
       </form>
-      <button type="button" id="close-form">閉じる</button>
     </dialog>
   </div>
   <footer>
