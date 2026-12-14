@@ -80,6 +80,7 @@ $(function () {
     $('.slider-group').each(function () {
         const $group = $(this);
         const $slider = $group.find('input[type="range"]');
+        const slider = $slider[0];
         const $display = $group.find('.slider-value');
 
         // 属性を一括セット（HTML側で個別に指定されていればそちらを優先）
@@ -97,7 +98,11 @@ $(function () {
 
         // 表示更新関数
         const updateDisplay = () => {
-            const val = Number($slider.val());
+            const val = slider.valueAsNumber;
+            const min = Number(slider.min);
+            const range = Number(slider.max) - min;
+            slider.style.setProperty('--slider-progress', range > 0 ? (val - min) / range : 0);
+
             const labelText = SLIDER_CONFIG.labels[val - SLIDER_CONFIG.min];
             $display.text(labelText ? `${val}（${labelText}）` : val);
         };
