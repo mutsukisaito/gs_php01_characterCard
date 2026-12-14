@@ -16,10 +16,11 @@ function renderCharacterForm(): void
       </div>
       <form class="character-form" action="create.php" enctype="multipart/form-data" method="POST">
         <div class="character-form-row">
-          <label for="photo">画像 <small>JPG・PNG（<?= $photoLimitInMb ?> MB以下）</small></label>
+          <label for="photo">画像 <small>JPG・PNG・GIF（<?= $photoLimitInMb ?> MB以下）</small></label>
           <div>
-            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" data-max-bytes="<?= CHARACTER_PHOTO_MAX_BYTES ?>"
-              aria-describedby="photo-error" required>
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" data-max-bytes="<?= CHARACTER_PHOTO_MAX_BYTES ?>"
+              aria-describedby="photo-hint photo-error" required>
+            <small id="photo-hint">アニメーションGIFは最初の1コマを表示します。</small>
             <span id="photo-error" class="character-form-error" role="status"></span>
           </div>
         </div>

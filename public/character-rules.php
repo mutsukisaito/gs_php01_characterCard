@@ -26,6 +26,13 @@ const CHARACTER_PHOTO_MAX_BYTES = 2000000;
 const CHARACTER_PHOTO_MAX_SIDE = 4096;
 const CHARACTER_PHOTO_MAX_PIXELS = 8000000;
 
+function isValidCharacterPhotoDimensions(int $width, int $height): bool
+{
+    return $width > 0 && $width <= CHARACTER_PHOTO_MAX_SIDE
+        && $height > 0 && $height <= CHARACTER_PHOTO_MAX_SIDE
+        && $width * $height <= CHARACTER_PHOTO_MAX_PIXELS;
+}
+
 function isValidCharacterText($value, int $limit): bool
 {
     // UTF-8の文字数を数え、空欄や改行を含む入力を弾く。

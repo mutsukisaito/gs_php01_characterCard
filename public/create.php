@@ -63,18 +63,20 @@ $imageInfo = @getimagesize($temporaryImage);
 $decodeImage = match ($imageInfo[2] ?? null) {
     IMAGETYPE_PNG => 'imagecreatefrompng',
     IMAGETYPE_JPEG => 'imagecreatefromjpeg',
+    IMAGETYPE_GIF => 'imagecreatefromgif',
     default => null,
 };
 if ($decodeImage === null) {
     http_response_code(415);
-    exit('JPG（JPEG）またはPNG画像を選んでください。');
+    exit('JPG（JPEG）、PNG、GIFのいずれかの画像を選んでください。');
 }
 
 // ファイル容量とは別に、展開時のメモリ使用量を抑える。
 [$width, $height] = $imageInfo;
-if ($width > CHARACTER_PHOTO_MAX_SIDE || $height > CHARACTER_PHOTO_MAX_SIDE || $width * $height > CHARACTER_PHOTO_MAX_PIXELS) {
+$dimensionError = '画像は縦横' . CHARACTER_PHOTO_MAX_SIDE . 'ピクセル以下、' . (CHARACTER_PHOTO_MAX_PIXELS / 10000) . '万画素以下にしてください。';
+if (!isValidCharacterPhotoDimensions($width, $height)) {
     http_response_code(422);
-    exit('画像は縦横' . CHARACTER_PHOTO_MAX_SIDE . 'ピクセル以下、' . (CHARACTER_PHOTO_MAX_PIXELS / 10000) . '万画素以下にしてください。');
+    exit($dimensionError);
 }
 
 if (!function_exists($decodeImage) || !function_exists('imagepng')) {
@@ -88,7 +90,13 @@ if ($image === false) {
     exit('画像を読み込めませんでした。');
 }
 
-// 画像として読み込めたピクセルから、保存・表示用のPNGを作る。
+// GIFは先頭フレームだけを読み込む。ヘッダーと異なる場合があるので、保存する画像の寸法も確認する。
+if (!isValidCharacterPhotoDimensions(imagesx($image), imagesy($image))) {
+    http_response_code(422);
+    exit($dimensionError);
+}
+
+// 読み込めたピクセルから、保存・表示用のPNGを作る。
 imagesavealpha($image, true);
 ob_start();
 $encoded = @imagepng($image);
