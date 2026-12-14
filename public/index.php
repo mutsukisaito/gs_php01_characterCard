@@ -1,10 +1,6 @@
 <?php
+require_once __DIR__ . '/character-data.php';
 $str = '';
-
-// ファイルを開く(read only)
-$file = fopen('data/chara.txt', 'r');
-// ファイルをロック
-flock($file, LOCK_EX);
 
 // 1行につきカード1枚を取り出すための箱
 $characters = [];
@@ -28,8 +24,7 @@ $attributeIcons = [
 $abilityLabels = [3 => '社交性', 4 => '行動力', 5 => '共感力', 6 => '冷静さ', 7 => '誠実さ'];
 $abilityAxes = implode(',', $abilityLabels);
 
-// fgets()で1行ずつ取得し$lineに格納
-while ($line = fgets($file)) {
+foreach (characterLines() as $line) {
   $line = trim($line);
   if ($line === '') {
     continue;
@@ -53,8 +48,9 @@ while ($line = fgets($file)) {
   $chartDescription = implode('、', $abilityDetails);
 
   $imageHtml = '';
-  if (preg_match('/\A[0-9a-f]{16}\.png\z/', $photoName)) {
-    $imageHtml = "<img src=\"img/uploads/{$photoName}\" alt=\"{$name}\" class=\"card-img\">";
+  $imageSource = characterImageSource($photoName);
+  if ($imageSource !== '') {
+    $imageHtml = "<img src=\"{$imageSource}\" alt=\"{$name}\" class=\"card-img\">";
   }
 
   // 属性でカードカラーを変える
@@ -86,12 +82,6 @@ while ($line = fgets($file)) {
     HTML;
 }
 
-// ロック解除
-flock($file, LOCK_UN);
-// ファイルを閉じる
-fclose($file);
-
-
 ?>
 
 <!DOCTYPE html>
@@ -111,7 +101,11 @@ fclose($file);
   </header>
   <div class="wrap">
     <div class="card-list card-list-with-marks">
-      <?php echo implode("\n", array_reverse($characters)); ?>
+      <?php if ($characters === []): ?>
+        <p class="card-list-empty">まだ登録されてないよ。登録待ってるよ</p>
+      <?php else: ?>
+        <?php echo implode("\n", array_reverse($characters)); ?>
+      <?php endif; ?>
     </div>
     <button type="button" id="open-form" class="floating-add"
       aria-label="キャラクターを登録" aria-haspopup="dialog">

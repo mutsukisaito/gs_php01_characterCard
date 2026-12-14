@@ -1,13 +1,7 @@
 <?php
+require_once __DIR__ . '/character-data.php';
+
 $str = '';
-
-// ファイルを開く(read only)
-$file = fopen('data/chara.txt', 'r');
-// ファイルをロック
-flock($file, LOCK_EX);
-
-// 1行につきカード1枚を取り出すための箱
-$characters = [];
 
 // 属性でカードカラーを変える
 $attributeClasses = [
@@ -21,8 +15,7 @@ $attributeClasses = [
 $abilityLabels = [3 => '社交性', 4 => '行動力', 5 => '共感力', 6 => '冷静さ', 7 => '誠実さ'];
 $abilityAxes = implode(',', $abilityLabels);
 
-// fgets()で1行ずつ取得し$lineに格納
-while ($line = fgets($file)) {
+foreach (characterLines() as $line) {
   $line = trim($line);
   if ($line === '') {
     continue;
@@ -46,8 +39,9 @@ while ($line = fgets($file)) {
   $chartDescription = implode('、', $abilityDetails);
 
   $imageHtml = '';
-  if (preg_match('/\A[0-9a-f]{16}\.png\z/', $photoName)) {
-    $imageHtml = "<img src=\"img/uploads/{$photoName}\" alt=\"{$name}\" class=\"card-img\">";
+  $imageSource = characterImageSource($photoName);
+  if ($imageSource !== '') {
+    $imageHtml = "<img src=\"{$imageSource}\" alt=\"{$name}\" class=\"card-img\">";
   }
 
   // 属性でカードカラーを変える
@@ -74,12 +68,6 @@ while ($line = fgets($file)) {
     HTML;
 }
 
-// ロック解除
-flock($file, LOCK_UN);
-// ファイルを閉じる
-fclose($file);
-
-
 ?>
 
 <!DOCTYPE html>
@@ -98,7 +86,11 @@ fclose($file);
     <p><a href="index.php">入力画面</a></p>
   </header>
   <div class="card-list">
-    <?php echo $str; ?>
+    <?php if ($str === ''): ?>
+      <p class="card-list-empty">まだ登録されてないよ。登録待ってるよ</p>
+    <?php else: ?>
+      <?php echo $str; ?>
+    <?php endif; ?>
   </div>
    <footer>
     <p>© mutsuking feat. G's FUKUOKA 20DEV</p>

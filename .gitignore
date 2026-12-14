@@ -4,4 +4,5 @@
 
 # ローカルで登録したデータと画像
 /public/data/chara.txt
+/public/data/.initialized
 /public/img/uploads/

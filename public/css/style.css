@@ -130,6 +130,13 @@ header {
   justify-content: center;
 }
 
+.card-list-empty {
+  width: 100%;
+  padding: 24px 12px;
+  color: var(--color-white);
+  text-align: center;
+}
+
 .card {
   min-width: 260px;
   display: flex;

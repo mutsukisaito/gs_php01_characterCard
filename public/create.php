@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/character-data.php';
+
 // var_dump($_FILES['photo'] ?? null);
 // exit();
 
@@ -35,8 +37,15 @@ $ablSincerity = $_POST['ablSincerity'];
 $attribute = $_POST['attribute'];
 
 // 画像を保存
+$dataPath = characterDataPath();
+$uploadDirectory = __DIR__ . '/img/uploads';
+if (!is_dir($uploadDirectory) && !@mkdir($uploadDirectory, 0755) && !is_dir($uploadDirectory)) {
+    http_response_code(500);
+    exit('画像の保存先を用意できませんでした。');
+}
+
 $photoName = bin2hex(random_bytes(8)) . '.png';
-$destination = __DIR__ . '/img/uploads/' . $photoName;
+$destination = $uploadDirectory . '/' . $photoName;
 
 if (!move_uploaded_file($photo['tmp_name'], $destination)) {
     http_response_code(500);
@@ -46,7 +55,7 @@ if (!move_uploaded_file($photo['tmp_name'], $destination)) {
 // データ1件を1行にまとめ最後に改行
 $write_data = "{$charaName} {$photoName} {$catchphrase} {$ablUsability} {$ablProactive} {$ablEmpathy} {$ablCalmness} {$ablSincerity} {$attribute}\n";
 // ファイルを開く
-$file = fopen('data/chara.txt', 'a');
+$file = fopen($dataPath, 'a');
 // ファイルをロック
 flock($file, LOCK_EX);
 // 指定したファイルに指定したデータを書き込む
