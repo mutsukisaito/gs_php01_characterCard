@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/character-rules.php';
 require_once __DIR__ . '/character-data.php';
 
+// 登録フォームから送信されたPOSTだけを受け付ける。
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     http_response_code(405);
@@ -11,20 +13,22 @@ $charaName = $_POST['charaName'] ?? '';
 $photo = $_FILES['photo'] ?? null;
 $catchphrase = $_POST['catchphrase'] ?? '';
 
-if (!is_string($charaName) || trim($charaName) === '' || !preg_match('/\A.{1,20}\z/u', $charaName)) {
+// ブラウザ側の入力制限に加えて、保存前にPHPで全項目を確認する。
+if (!isValidCharacterText($charaName, CHARACTER_NAME_LIMIT)) {
     http_response_code(422);
-    exit('キャラクター名は1〜20文字で入力してください。');
+    exit('キャラクター名は1〜' . CHARACTER_NAME_LIMIT . '文字で入力してください。');
 }
 
-if (!is_string($catchphrase) || trim($catchphrase) === '' || !preg_match('/\A.{1,40}\z/u', $catchphrase)) {
+if (!isValidCharacterText($catchphrase, CHARACTER_CATCHPHRASE_LIMIT)) {
     http_response_code(422);
-    exit('決め台詞は1〜40文字で入力してください。');
+    exit('決め台詞は1〜' . CHARACTER_CATCHPHRASE_LIMIT . '文字で入力してください。');
 }
 
 $uploadError = $photo['error'] ?? UPLOAD_ERR_NO_FILE;
-if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE || ($photo['size'] ?? 0) > 2000000) {
+if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE
+    || ($photo['size'] ?? 0) > CHARACTER_PHOTO_MAX_BYTES) {
     http_response_code(413);
-    exit('画像は2 MB以下にしてください。');
+    exit('画像は' . (CHARACTER_PHOTO_MAX_BYTES / 1000000) . ' MB以下にしてください。');
 }
 
 if ($uploadError !== UPLOAD_ERR_OK) {
@@ -33,13 +37,13 @@ if ($uploadError !== UPLOAD_ERR_OK) {
 }
 
 $attribute = $_POST['attribute'] ?? '';
-if (!in_array($attribute, CHARACTER_ATTRIBUTES, true)) {
+if (!is_string($attribute) || !isset(CHARACTER_ATTRIBUTES[$attribute])) {
     http_response_code(422);
     exit('属性を火・水・風・光・闇から選んでください。');
 }
 
 $scores = [];
-foreach (['ablUsability', 'ablProactive', 'ablEmpathy', 'ablCalmness', 'ablSincerity'] as $field) {
+foreach (array_keys(CHARACTER_ABILITIES) as $field) {
     $value = $_POST[$field] ?? '';
     if (!in_array($value, CHARACTER_SCORES, true)) {
         http_response_code(422);
@@ -54,6 +58,7 @@ if (!is_string($temporaryImage) || !is_uploaded_file($temporaryImage)) {
     exit('画像を受け取れませんでした。');
 }
 
+// 画像本体を読み取り、サーバー側で形式を判定する。
 $imageInfo = @getimagesize($temporaryImage);
 if ($imageInfo === false || $imageInfo[2] !== IMAGETYPE_PNG) {
     http_response_code(415);
@@ -62,9 +67,9 @@ if ($imageInfo === false || $imageInfo[2] !== IMAGETYPE_PNG) {
 
 // ファイル容量とは別に、展開時のメモリ使用量を抑える。
 [$width, $height] = $imageInfo;
-if ($width > 4096 || $height > 4096 || $width * $height > 8000000) {
+if ($width > CHARACTER_PHOTO_MAX_SIDE || $height > CHARACTER_PHOTO_MAX_SIDE || $width * $height > CHARACTER_PHOTO_MAX_PIXELS) {
     http_response_code(422);
-    exit('画像は縦横4096ピクセル以下、800万画素以下にしてください。');
+    exit('画像は縦横' . CHARACTER_PHOTO_MAX_SIDE . 'ピクセル以下、' . (CHARACTER_PHOTO_MAX_PIXELS / 10000) . '万画素以下にしてください。');
 }
 
 if (!function_exists('imagecreatefrompng')) {
@@ -89,69 +94,12 @@ if (!$encoded || $png === false || $png === '') {
 }
 
 try {
-    $dataPath = characterDataPath();
-    $uploadDirectory = dirname($dataPath) . '/uploads';
-    if (!is_dir($uploadDirectory) && !@mkdir($uploadDirectory, 0750) && !is_dir($uploadDirectory)) {
-        throw new RuntimeException('画像の保存先を用意できませんでした。');
-    }
-    if (realpath($uploadDirectory) !== $uploadDirectory) {
-        throw new RuntimeException('画像の保存先が非公開領域内にありません。');
-    }
-
-    $photoName = bin2hex(random_bytes(8)) . '.png';
-    $destination = $uploadDirectory . '/' . $photoName;
-    $imageFile = @fopen($destination, 'xb');
-    if ($imageFile === false) {
-        throw new RuntimeException('画像の保存先を開けませんでした。');
-    }
-
-    try {
-        $imageSaved = @fwrite($imageFile, $png) === strlen($png) && @fflush($imageFile);
-    } finally {
-        fclose($imageFile);
-    }
-
-    $record = implode(' ', [$charaName, $photoName, $catchphrase, ...$scores, $attribute]) . "\n";
-    if (!$imageSaved || !appendCharacterRecord($dataPath, $record)) {
-        @unlink($destination);
-        throw new RuntimeException('キャラクター情報を保存できませんでした。');
-    }
+    saveCharacter($charaName, $catchphrase, $scores, $attribute, $png);
 } catch (RuntimeException $error) {
     error_log($error->getMessage());
     http_response_code(500);
     exit('キャラクター情報を保存できませんでした。');
 }
 
+// 一覧へGETで戻し、再読み込みで同じ投稿が追加されるのを防ぐ。
 header('Location: index.php', true, 303);
-
-function appendCharacterRecord(string $path, string $record): bool
-{
-    $file = @fopen($path, 'a+b');
-    if ($file === false) {
-        return false;
-    }
-
-    try {
-        if (!flock($file, LOCK_EX) || fseek($file, 0, SEEK_END) !== 0) {
-            return false;
-        }
-
-        $originalSize = ftell($file);
-        if ($originalSize === false) {
-            return false;
-        }
-
-        if ($originalSize > 0 && fseek($file, -1, SEEK_END) === 0 && fgetc($file) !== "\n") {
-            $record = "\n" . $record;
-        }
-
-        if (@fwrite($file, $record) === strlen($record) && @fflush($file)) {
-            return true;
-        }
-
-        @ftruncate($file, $originalSize);
-        return false;
-    } finally {
-        fclose($file);
-    }
-}

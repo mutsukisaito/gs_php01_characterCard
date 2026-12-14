@@ -1,4 +1,5 @@
 function drawRadar(canvas) {
+    // PHPがカードごとに渡した項目名と能力値を読み取る。
     const labels = canvas.dataset.labels.split(',');
     const values = canvas.dataset.values.split(',').map(Number);
     const maxScore = 5;
@@ -47,6 +48,7 @@ function drawRadar(canvas) {
     });
     context.stroke();
 
+    // 値が大きいほど中心から離れた点にして、5つの点を結ぶ。
     const scoreDistances = values.map(score => radius * score / maxScore);
     tracePolygon(scoreDistances);
     context.fillStyle = 'rgba(47, 91, 157, 0.24)';
@@ -63,6 +65,7 @@ function drawRadar(canvas) {
         context.fillText(label, ...pointAt(angles[index], radius + 24));
     });
 
+    // 描画が終わったカードだけ、代替テキストからチャート表示に切り替える。
     canvas.hidden = false;
     canvas.nextElementSibling.hidden = true;
 }

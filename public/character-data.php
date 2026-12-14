@@ -1,13 +1,12 @@
 <?php
 
-const CHARACTER_ATTRIBUTES = ['火', '水', '風', '光', '闇'];
-const CHARACTER_SCORES = ['1', '2', '3', '4', '5'];
-
+// パスの区切りまで比較し、名前の先頭が同じだけの別フォルダを区別する。
 function isWithinDirectory(string $path, string $directory): bool
 {
     return str_starts_with(strtolower(rtrim($path, '/') . '/'), strtolower(rtrim($directory, '/') . '/'));
 }
 
+// 投稿ファイルはURLで配信される範囲の外に置く。
 function characterStorageDirectory(): string
 {
     static $storage;
@@ -19,6 +18,7 @@ function characterStorageDirectory(): string
     $webRoot = $documentRoot !== '' ? realpath($documentRoot) : false;
     $path = getenv('CHARACTER_STORAGE_DIR');
     if ($path === false || $path === '') {
+        // 設定がなければ課題フォルダの storage を使い、公開ルート内なら外側の保存先を選ぶ。
         $path = dirname(__DIR__) . '/storage';
         if ($webRoot !== false && isWithinDirectory($path, $webRoot)) {
             $path = dirname($webRoot) . '/private/chara-card-maker-' . substr(hash('sha256', __DIR__), 0, 12);
@@ -58,6 +58,7 @@ function characterStorageDirectory(): string
     return $storage = $resolved;
 }
 
+// 初期化の済んだ投稿ファイルのパスを返す。
 function characterDataPath(): string
 {
     $storage = characterStorageDirectory();
@@ -96,6 +97,7 @@ function characterDataPath(): string
     return $path;
 }
 
+// 書き込み途中の行を読まないよう、読み込み中は共有ロックを取る。
 function characterLines(): Generator
 {
     $path = characterDataPath();
@@ -119,6 +121,7 @@ function characterLines(): Generator
     }
 }
 
+// サンプルは同梱画像、投稿画像はPNGを返す専用URLを使う。
 function characterImageSource(string $fileName): string
 {
     if ($fileName === 'wpj_chara.png') {
@@ -135,4 +138,76 @@ function characterImageSource(string $fileName): string
 function isCharacterUploadName(string $fileName): bool
 {
     return preg_match('/\A[0-9a-f]{16}\.png\z/', $fileName) === 1;
+}
+
+function characterUploadDirectory(): string
+{
+    return characterStorageDirectory() . '/uploads';
+}
+
+function saveCharacter(string $name, string $catchphrase, array $scores, string $attribute, string $png): void
+{
+    $dataPath = characterDataPath();
+    $uploadDirectory = characterUploadDirectory();
+    if (!is_dir($uploadDirectory) && !@mkdir($uploadDirectory, 0750) && !is_dir($uploadDirectory)) {
+        throw new RuntimeException('画像の保存先を用意できませんでした。');
+    }
+    if (realpath($uploadDirectory) !== $uploadDirectory) {
+        throw new RuntimeException('画像の保存先が非公開領域内にありません。');
+    }
+
+    // ランダムなファイル名を作り、同名のファイルがあれば保存を止める。
+    $photoName = bin2hex(random_bytes(8)) . '.png';
+    $destination = $uploadDirectory . '/' . $photoName;
+    $imageFile = @fopen($destination, 'xb');
+    if ($imageFile === false) {
+        throw new RuntimeException('画像の保存先を開けませんでした。');
+    }
+
+    try {
+        $imageSaved = @fwrite($imageFile, $png) === strlen($png) && @fflush($imageFile);
+    } finally {
+        fclose($imageFile);
+    }
+
+    // 画像を保存してから1行追記する。追記できなければ今回の画像を取り除く。
+    $record = implode(' ', [$name, $photoName, $catchphrase, ...$scores, $attribute]) . "\n";
+    if (!$imageSaved || !appendCharacterRecord($dataPath, $record)) {
+        @unlink($destination);
+        throw new RuntimeException('キャラクター情報を保存できませんでした。');
+    }
+}
+
+function appendCharacterRecord(string $path, string $record): bool
+{
+    $file = @fopen($path, 'a+b');
+    if ($file === false) {
+        return false;
+    }
+
+    try {
+        if (!flock($file, LOCK_EX) || fseek($file, 0, SEEK_END) !== 0) {
+            return false;
+        }
+
+        $originalSize = ftell($file);
+        if ($originalSize === false) {
+            return false;
+        }
+
+        // 前の行に改行がなければ補い、新しい投稿がつながるのを防ぐ。
+        if ($originalSize > 0 && fseek($file, -1, SEEK_END) === 0 && fgetc($file) !== "\n") {
+            $record = "\n" . $record;
+        }
+
+        if (@fwrite($file, $record) === strlen($record) && @fflush($file)) {
+            return true;
+        }
+
+        // 書き込みが途中で失敗したときは、ロック中に追記前の長さに戻す。
+        @ftruncate($file, $originalSize);
+        return false;
+    } finally {
+        fclose($file);
+    }
 }

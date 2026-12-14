@@ -36,7 +36,7 @@
   /* 約20px〜24px */
 }
 
-/* reset */
+/* ページ全体の基本スタイル */
 /* box-sizingを統一 */
 *,
 *::before,
@@ -129,6 +129,7 @@ header {
   }
 }
 
+/* カード一覧とカード本体 */
 .card-list {
   display: flex;
   flex-wrap: wrap;
@@ -189,7 +190,8 @@ header {
 .card-header {
   display: flex;
   justify-content: space-between;
-  color: #fff;
+  color: var(--card-heading-color, #fff);
+  background-color: var(--card-accent, transparent);
 }
 
 .card-portrait {
@@ -258,45 +260,30 @@ header {
   margin: auto auto 0;
 }
 
-.cat-fire {
-  border: 4px solid var(--cat-fire);
+/* 属性の色をカードの枠と名前の帯に共用する。 */
+.card:is(.cat-fire, .cat-water, .cat-wind, .cat-light, .cat-dark) {
+  border: 4px solid var(--card-accent);
+}
 
-  & .card-header {
-    background-color: var(--cat-fire);
-  }
+.cat-fire {
+  --card-accent: var(--cat-fire);
 }
 
 .cat-water {
-  border: 4px solid var(--cat-water);
-
-  & .card-header {
-    background-color: var(--cat-water);
-  }
+  --card-accent: var(--cat-water);
 }
 
 .cat-wind {
-  border: 4px solid var(--cat-wind);
-
-  & .card-header {
-    background-color: var(--cat-wind);
-  }
+  --card-accent: var(--cat-wind);
 }
 
 .cat-light {
-  border: 4px solid var(--cat-light);
-
-  & .card-header {
-    background-color: var(--cat-light);
-    color: black;
-  }
+  --card-accent: var(--cat-light);
+  --card-heading-color: #000;
 }
 
 .cat-dark {
-  border: 4px solid var(--cat-dark);
-
-  & .card-header {
-    background-color: var(--cat-dark);
-  }
+  --card-accent: var(--cat-dark);
 }
 
 footer {
@@ -307,6 +294,7 @@ footer {
   font-size: var(--text-xs);
 }
 
+/* 登録ボタンとモーダル */
 .floating-add {
   display: flex;
   position: fixed;
@@ -387,6 +375,7 @@ footer {
   cursor: pointer;
 }
 
+/* 登録フォームの入力欄とスライダー */
 .character-form {
   display: grid;
   gap: 12px;
@@ -547,6 +536,7 @@ footer {
   cursor: default;
 }
 
+/* スマホではラベルを入力欄の上に移し、タップできる高さを確保する。 */
 @media (max-width: 600px) {
   .character-dialog-heading {
     position: sticky;

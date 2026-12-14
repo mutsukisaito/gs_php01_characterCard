@@ -9,15 +9,16 @@ if ($method !== 'GET' && $method !== 'HEAD') {
 }
 
 $name = $_GET['file'] ?? '';
+// 画像名として認めるのは、サーバーで生成した名前の形式だけ。
 if (!is_string($name) || !isCharacterUploadName($name)) {
     http_response_code(404);
     exit;
 }
 
 try {
-    $storage = characterStorageDirectory();
-    $path = realpath($storage . '/uploads/' . $name);
-    if ($path === false || !isWithinDirectory($path, $storage . '/uploads') || !is_file($path)) {
+    $uploadDirectory = characterUploadDirectory();
+    $path = realpath($uploadDirectory . '/' . $name);
+    if ($path === false || !isWithinDirectory($path, $uploadDirectory) || !is_file($path)) {
         http_response_code(404);
         exit;
     }

@@ -1,6 +1,5 @@
-const characterDialog = document.getElementById('character-dialog');
-
-if (characterDialog) {
+// ＋ボタンの位置を基準に、登録モーダルを開閉する。
+function setupCharacterDialog(characterDialog) {
     const openFormButton = document.getElementById('open-form');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let dialogAnimation;
@@ -53,100 +52,89 @@ if (characterDialog) {
 
     document.getElementById('close-form').addEventListener('click', closeForm);
     characterDialog.addEventListener('cancel', event => {
+        // Escも閉じるボタンと同じアニメーションを通す。
         event.preventDefault();
         closeForm();
     });
 }
 
-$(function () {
-    // 共通設定（ここを変えるだけで全スライダーに一括反映される）
-    const SLIDER_CONFIG = {
-        min: 1,
-        max: 5,
-        step: 1,
-        defaultValue: 3,
-        labels: ['低い', 'やや低い', '普通', 'やや高い', '高い']
-    };
+// フォームの目盛りに合わせ、現在値のラベルと横棒の色を更新する。
+function setupAbilitySliders(form) {
+    const scoreLabels = ['低い', 'やや低い', '普通', 'やや高い', '高い'];
 
-    // 共通の目盛り（datalist）を1つだけ生成して使い回す
-    const sharedListId = 'shared-slider-marks';
-    const $sharedDatalist = $('<datalist>', { id: sharedListId });
-    for (let i = SLIDER_CONFIG.min; i <= SLIDER_CONFIG.max; i += SLIDER_CONFIG.step) {
-        $sharedDatalist.append($('<option>', { value: i, label: i }));
-    }
-    $('body').append($sharedDatalist);
+    form.querySelectorAll('.slider-group').forEach(group => {
+        const slider = group.querySelector('input[type="range"]');
+        const display = group.querySelector('.slider-value');
 
-    // 各スライダーに共通設定を一括適用
-    $('.slider-group').each(function () {
-        const $group = $(this);
-        const $slider = $group.find('input[type="range"]');
-        const slider = $slider[0];
-        const $display = $group.find('.slider-value');
-
-        // 属性を一括セット（HTML側で個別に指定されていればそちらを優先）
-        $slider.attr({
-            min: $slider.attr('min') || SLIDER_CONFIG.min,
-            max: $slider.attr('max') || SLIDER_CONFIG.max,
-            step: $slider.attr('step') || SLIDER_CONFIG.step,
-            list: sharedListId
-        });
-
-        // 初期値（value属性がHTMLに無ければ共通のdefaultValueを使う）
-        if (!$slider.is('[value]')) {
-            $slider.val(SLIDER_CONFIG.defaultValue);
-        }
-
-        // 表示更新関数
-        const updateDisplay = () => {
-            const val = slider.valueAsNumber;
+        function updateDisplay() {
+            const value = slider.valueAsNumber;
             const min = Number(slider.min);
             const range = Number(slider.max) - min;
-            slider.style.setProperty('--slider-progress', range > 0 ? (val - min) / range : 0);
+            slider.style.setProperty('--slider-progress', range > 0 ? (value - min) / range : 0);
 
-            const labelText = SLIDER_CONFIG.labels[val - SLIDER_CONFIG.min];
-            $display.text(labelText ? `${val}（${labelText}）` : val);
-        };
+            const label = scoreLabels[value - 1];
+            display.textContent = label ? `${value}（${label}）` : value;
+        }
 
         updateDisplay();
-        $slider.on('input', updateDisplay);
+        slider.addEventListener('input', updateDisplay);
     });
-    // 必須項目と入力上限を満たすときだけ登録できるようにする。
-    const $form = $('form[action="create.php"]');
-    const photoInput = document.getElementById('photo');
+}
+
+function limitCharacterText(event) {
+    // 日本語入力の変換が確定してから文字数を制限する。
+    if (event.isComposing) {
+        return;
+    }
+
+    const input = event.currentTarget;
+    const characters = Array.from(input.value);
+    const extra = characters.length - Number(input.dataset.maxLength);
+    if (extra <= 0) {
+        return;
+    }
+
+    // 途中に文字を足した場合は、カーソルより後ろにあった文字を残す。
+    const cursorIndex = Array.from(input.value.slice(0, input.selectionStart)).length;
+    const removeFrom = Math.max(0, cursorIndex - extra);
+    characters.splice(removeFrom, extra);
+    input.value = characters.join('');
+    const cursor = characters.slice(0, removeFrom).join('').length;
+    input.setSelectionRange(cursor, cursor);
+}
+
+// 必須項目とファイル容量を確認し、その場で登録ボタンの状態を変える。
+function setupCharacterForm(form) {
+    const photoInput = form.elements.namedItem('photo');
     const photoError = document.getElementById('photo-error');
+    const nameInput = form.elements.namedItem('charaName');
+    const catchphraseInput = form.elements.namedItem('catchphrase');
+    const submitButton = form.querySelector('button[type="submit"]');
 
-    $form.find('[data-max-length]').on('input compositionend', function (event) {
-        if (event.originalEvent?.isComposing) {
-            return;
-        }
-
-        const characters = Array.from(this.value);
-        const extra = characters.length - Number(this.dataset.maxLength);
-        if (extra <= 0) {
-            return;
-        }
-
-        // 途中に文字を足した場合は、カーソルより後ろにあった文字を残す。
-        const cursorIndex = Array.from(this.value.slice(0, this.selectionStart)).length;
-        const removeFrom = Math.max(0, cursorIndex - extra);
-        characters.splice(removeFrom, extra);
-        this.value = characters.join('');
-        const cursor = characters.slice(0, removeFrom).join('').length;
-        this.setSelectionRange(cursor, cursor);
+    form.querySelectorAll('[data-max-length]').forEach(input => {
+        input.addEventListener('input', limitCharacterText);
+        input.addEventListener('compositionend', limitCharacterText);
     });
 
     function updateSubmitButton() {
         const photo = photoInput.files[0];
-        const isTooLarge = photo && photo.size > Number(photoInput.dataset.maxBytes);
-        const errorMessage = isTooLarge ? '画像は2 MB以下にしてください。' : '';
+        const maxBytes = Number(photoInput.dataset.maxBytes);
+        const errorMessage = photo && photo.size > maxBytes ? `画像は${maxBytes / 1000000} MB以下にしてください。` : '';
         photoInput.setCustomValidity(errorMessage);
         photoError.textContent = errorMessage;
 
-        const hasName = $form.find('[name="charaName"]').val().trim() !== '';
-        const hasCatchphrase = $form.find('[name="catchphrase"]').val().trim() !== '';
-        $form.find(':submit').prop('disabled', !(hasName && hasCatchphrase && $form[0].checkValidity()));
+        const hasText = nameInput.value.trim() !== '' && catchphraseInput.value.trim() !== '';
+        submitButton.disabled = !(hasText && form.checkValidity());
     }
 
-    $form.on('input change compositionend', updateSubmitButton);
+    ['input', 'change', 'compositionend'].forEach(event => form.addEventListener(event, updateSubmitButton));
     updateSubmitButton();
-});
+}
+
+const characterDialog = document.getElementById('character-dialog');
+if (characterDialog) {
+    const form = characterDialog.querySelector('form');
+    setupCharacterDialog(characterDialog);
+    setupAbilitySliders(form);
+    setupCharacterForm(form);
+}
