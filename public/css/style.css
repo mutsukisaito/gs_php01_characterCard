@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Mochiy Pop One";
+  src: url("../fonts/mochiy-pop-one/MochiyPopOne-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* 共通要素 */
 :root {
   --color-primary: #00a6b9;
@@ -235,7 +242,9 @@ header {
 .card-name {
   margin: 0 0 4px 30px;
   padding-left: 30px;
+  font-family: "Mochiy Pop One", "Hiragino Sans", "Yu Gothic", sans-serif;
   font-size: 18px;
+  font-weight: 400;
 }
 
 .card-radar:not([hidden]) {
