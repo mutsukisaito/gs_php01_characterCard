@@ -58,11 +58,16 @@ if (!is_string($temporaryImage) || !is_uploaded_file($temporaryImage)) {
     exit('画像を受け取れませんでした。');
 }
 
-// 画像本体を読み取り、サーバー側で形式を判定する。
+// 画像本体から形式と寸法を取得し、使う読み込み関数を選ぶ。
 $imageInfo = @getimagesize($temporaryImage);
-if ($imageInfo === false || $imageInfo[2] !== IMAGETYPE_PNG) {
+$decodeImage = match ($imageInfo[2] ?? null) {
+    IMAGETYPE_PNG => 'imagecreatefrompng',
+    IMAGETYPE_JPEG => 'imagecreatefromjpeg',
+    default => null,
+};
+if ($decodeImage === null) {
     http_response_code(415);
-    exit('PNG画像を選んでください。');
+    exit('JPG（JPEG）またはPNG画像を選んでください。');
 }
 
 // ファイル容量とは別に、展開時のメモリ使用量を抑える。
@@ -72,18 +77,18 @@ if ($width > CHARACTER_PHOTO_MAX_SIDE || $height > CHARACTER_PHOTO_MAX_SIDE || $
     exit('画像は縦横' . CHARACTER_PHOTO_MAX_SIDE . 'ピクセル以下、' . (CHARACTER_PHOTO_MAX_PIXELS / 10000) . '万画素以下にしてください。');
 }
 
-if (!function_exists('imagecreatefrompng')) {
+if (!function_exists($decodeImage) || !function_exists('imagepng')) {
     http_response_code(500);
     exit('画像を処理するには、サーバーでPHPのGD拡張を有効にしてください。');
 }
 
-$image = @imagecreatefrompng($temporaryImage);
+$image = @$decodeImage($temporaryImage);
 if ($image === false) {
     http_response_code(415);
-    exit('PNG画像を読み込めませんでした。');
+    exit('画像を読み込めませんでした。');
 }
 
-// 画像として読み込めたピクセルから、新しいPNGを作る。
+// 画像として読み込めたピクセルから、保存・表示用のPNGを作る。
 imagesavealpha($image, true);
 ob_start();
 $encoded = @imagepng($image);

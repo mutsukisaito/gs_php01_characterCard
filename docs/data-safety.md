@@ -18,7 +18,7 @@ flowchart TD
 
 **PHPでも入力を確かめます。** ブラウザでのチェックは、入力の途中で問題に気づくために使います。サーバーでも、名前は20文字以内、台詞は40文字以内、属性は5種類のいずれか、能力値は各1〜5かを確認してから保存に進みます。
 
-**画像は中身を読んで確認します。** PNGであること、容量が2 MB以下であること、展開時に大きくなりすぎない寸法であることを確認します。読み込めた画像をPNGとして作り直し、アプリが生成したファイル名で保存します。表示するときは、専用のPHP処理からPNGのデータを返します。[OWASPのファイルアップロード対策](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+**画像は中身を読んで確認します。** JPEGまたはPNGであること、容量が2 MB以下であること、展開時に大きくなりすぎない寸法であることを確認します。読み込めた画像をPNGとして作り直し、アプリが生成したファイル名で保存します。表示するときは、専用のPHP処理からPNGのデータを返します。[OWASPのファイルアップロード対策](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
 
 **入力された文字は、文字として表示します。** 名前や台詞をHTMLに差し込む直前に `htmlspecialchars()` を使います。たとえば `<` や `>` を含む台詞も、ブラウザでタグとして解釈されず文字として表示されます。属性の色やアイコンは、アプリ内で定義した候補から選びます。[OWASPの出力エスケープの解説](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 

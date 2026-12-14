@@ -16,9 +16,9 @@ function renderCharacterForm(): void
       </div>
       <form class="character-form" action="create.php" enctype="multipart/form-data" method="POST">
         <div class="character-form-row">
-          <label for="photo">画像 <small>PNG・<?= $photoLimitInMb ?> MB以下</small></label>
+          <label for="photo">画像 <small>JPG・PNG（<?= $photoLimitInMb ?> MB以下）</small></label>
           <div>
-            <input id="photo" name="photo" type="file" accept="image/png,.png" data-max-bytes="<?= CHARACTER_PHOTO_MAX_BYTES ?>"
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" data-max-bytes="<?= CHARACTER_PHOTO_MAX_BYTES ?>"
               aria-describedby="photo-error" required>
             <span id="photo-error" class="character-form-error" role="status"></span>
           </div>
