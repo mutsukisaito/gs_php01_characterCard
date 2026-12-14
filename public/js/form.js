@@ -1,8 +1,61 @@
 const characterDialog = document.getElementById('character-dialog');
 
 if (characterDialog) {
-    document.getElementById('open-form').addEventListener('click', () => characterDialog.showModal());
-    document.getElementById('close-form').addEventListener('click', () => characterDialog.close());
+    const openFormButton = document.getElementById('open-form');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let dialogAnimation;
+
+    function positionAtButton() {
+        const button = openFormButton.getBoundingClientRect();
+        const dialog = characterDialog.getBoundingClientRect();
+        const x = button.left + button.width / 2 - (dialog.left + dialog.width / 2);
+        const y = button.top + button.height / 2 - (dialog.top + dialog.height / 2);
+
+        return { transform: `translate(${x}px, ${y}px) scale(${button.width / dialog.width})`, opacity: 0 };
+    }
+
+    function closeForm() {
+        if (characterDialog.hasAttribute('data-closing')) {
+            return;
+        }
+
+        if (reduceMotion.matches) {
+            dialogAnimation?.cancel();
+            characterDialog.close();
+            return;
+        }
+
+        const currentStyle = getComputedStyle(characterDialog);
+        const start = { transform: currentStyle.transform, opacity: currentStyle.opacity };
+        dialogAnimation?.cancel();
+        characterDialog.setAttribute('data-closing', '');
+        dialogAnimation = characterDialog.animate([start, positionAtButton()], {
+            duration: 240,
+            easing: 'ease-in',
+            fill: 'forwards'
+        });
+        dialogAnimation.onfinish = () => {
+            characterDialog.close();
+            dialogAnimation.cancel();
+            characterDialog.removeAttribute('data-closing');
+        };
+    }
+
+    openFormButton.addEventListener('click', () => {
+        characterDialog.showModal();
+        if (!reduceMotion.matches) {
+            dialogAnimation = characterDialog.animate([
+                positionAtButton(),
+                { transform: 'none', opacity: 1 }
+            ], { duration: 300, easing: 'ease-out' });
+        }
+    });
+
+    document.getElementById('close-form').addEventListener('click', closeForm);
+    characterDialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeForm();
+    });
 }
 
 $(function () {

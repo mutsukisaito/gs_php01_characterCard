@@ -302,10 +302,11 @@ footer {
   border-radius: 30px;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-primary);
-  & i{
+  background-color: var(--color-white);
+  color: var(--color-primary);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 15%);
+  & i {
     font-size: x-large;
-    color: #fff;
     text-align: center;
   }
 }
@@ -323,6 +324,22 @@ footer {
 
 #character-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #character-dialog::backdrop {
+    transition: background-color 240ms ease-out;
+  }
+
+  #character-dialog[data-closing]::backdrop {
+    background-color: transparent;
+  }
+
+  @starting-style {
+    #character-dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
 }
 
 .character-dialog-heading {
