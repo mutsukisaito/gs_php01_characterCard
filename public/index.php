@@ -30,7 +30,12 @@ foreach (characterLines() as $line) {
     continue;
   }
 
-  $parts = explode(' ', $line);
+  // 画像名と末尾の固定項目を目印にして、名前や台詞の中の空白を残す。
+  if (preg_match('/\A(.+?) ((?:[0-9a-f]{16}|wpj_chara)\.png) (.*?) (\S+) (\S+) (\S+) (\S+) (\S+) (\S+)\z/u', $line, $fields)) {
+    $parts = array_slice($fields, 1);
+  } else {
+    $parts = explode(' ', $line);
+  }
   $name = htmlspecialchars($parts[0], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
   $photoName = $parts[1] ?? '';
   $catchphrase = htmlspecialchars($parts[2] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -130,11 +135,11 @@ foreach (characterLines() as $line) {
         </div>
         <div class="character-form-row">
           <label for="character-name">キャラクター名 <small>20文字以内</small></label>
-          <input id="character-name" type="text" name="charaName" pattern=".{1,20}" required>
+          <input id="character-name" type="text" name="charaName" data-max-length="20" pattern=".{1,20}" required>
         </div>
         <div class="character-form-row">
           <label for="character-catchphrase">決め台詞 <small>40文字以内</small></label>
-          <input id="character-catchphrase" type="text" name="catchphrase" pattern=".{1,40}" required>
+          <input id="character-catchphrase" type="text" name="catchphrase" data-max-length="40" pattern=".{1,40}" required>
         </div>
         <div class="character-form-row slider-group">
           <label for="ability-usability">社交性</label>

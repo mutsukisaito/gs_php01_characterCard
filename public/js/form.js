@@ -115,6 +115,26 @@ $(function () {
     const photoInput = document.getElementById('photo');
     const photoError = document.getElementById('photo-error');
 
+    $form.find('[data-max-length]').on('input compositionend', function (event) {
+        if (event.originalEvent?.isComposing) {
+            return;
+        }
+
+        const characters = Array.from(this.value);
+        const extra = characters.length - Number(this.dataset.maxLength);
+        if (extra <= 0) {
+            return;
+        }
+
+        // 途中に文字を足した場合は、カーソルより後ろにあった文字を残す。
+        const cursorIndex = Array.from(this.value.slice(0, this.selectionStart)).length;
+        const removeFrom = Math.max(0, cursorIndex - extra);
+        characters.splice(removeFrom, extra);
+        this.value = characters.join('');
+        const cursor = characters.slice(0, removeFrom).join('').length;
+        this.setSelectionRange(cursor, cursor);
+    });
+
     function updateSubmitButton() {
         const photo = photoInput.files[0];
         const isTooLarge = photo && photo.size > Number(photoInput.dataset.maxBytes);
@@ -127,6 +147,6 @@ $(function () {
         $form.find(':submit').prop('disabled', !(hasName && hasCatchphrase && $form[0].checkValidity()));
     }
 
-    $form.on('input change', updateSubmitButton);
+    $form.on('input change compositionend', updateSubmitButton);
     updateSubmitButton();
 });
