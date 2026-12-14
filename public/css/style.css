@@ -1,32 +1,32 @@
 /* 共通要素 */
 :root {
-    --color-primary: #00a6b9;
-    --color-background: #FAF9F6;
-    --color-primary-pressed: #00555e;
-    --color-orange: #ff8c00;
-    --color-yellow: #ffd700;
-    --color-gray-200: #e2e8f0;
-    --color-gray-500: #64748b;
-    --color-gray-600: #475569;
-    --color-gray-900: #0f172a;
-    --color-white: #ffffff;
-    --color-text: #333;
-    --color-subtext: #666;
-    --cat-fire: #ff3434;
-    --cat-water: #1796ff;
-    --cat-wind: #15c27a;
-    --cat-light: #ffbf00;
-    --cat-dark: #5d1fae;
-    --text-xs: clamp(0.75rem, 1.5vw, 0.8125rem);
-    /* 約12px〜13px */
-    --text-sm: clamp(0.875rem, 1.8vw, 0.9375rem);
-    /* 約14px〜15px */
-    --text-base: clamp(0.95rem, 2vw, 1rem);
-    /* 約15px〜16px */
-    --text-lg: clamp(1.125rem, 2.5vw, 1.25rem);
-    /* 約18px〜20px */
-    --text-xl: clamp(1.25rem, 3vw, 1.5rem);
-    /* 約20px〜24px */
+  --color-primary: #00a6b9;
+  --color-background: #2b2e33;
+  --color-primary-pressed: #00555e;
+  --color-orange: #ff8c00;
+  --color-yellow: #ffd700;
+  --color-gray-200: #e2e8f0;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-900: #0f172a;
+  --color-white: #ffffff;
+  --color-text: #333;
+  --color-subtext: #666;
+  --cat-fire: #ff3434;
+  --cat-water: #1796ff;
+  --cat-wind: #15c27a;
+  --cat-light: #ffbf00;
+  --cat-dark: #5d1fae;
+  --text-xs: clamp(0.75rem, 1.5vw, 0.8125rem);
+  /* 約12px〜13px */
+  --text-sm: clamp(0.875rem, 1.8vw, 0.9375rem);
+  /* 約14px〜15px */
+  --text-base: clamp(0.95rem, 2vw, 1rem);
+  /* 約15px〜16px */
+  --text-lg: clamp(1.125rem, 2.5vw, 1.25rem);
+  /* 約18px〜20px */
+  --text-xl: clamp(1.25rem, 3vw, 1.5rem);
+  /* 約20px〜24px */
 }
 
 /* reset */
@@ -34,33 +34,33 @@
 *,
 *::before,
 *::after {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 /* デフォルトの余白をリセット（ダイアログ等は除外） */
 *:not(dialog) {
-    margin: 0;
+  margin: 0;
 }
 
 /* スマホの横向き時などに文字サイズが勝手に拡大されるのを防ぐ */
 html {
-    -webkit-text-size-adjust: none;
-    text-size-adjust: none;
-    /* 横方向のはみ出しと、画面端をドラッグしたときの横揺れを防ぐ */
-    overflow-x: clip;
-    overscroll-behavior-x: none;
-    /* ページ上のタッチ操作は縦スクロールだけにする */
-    touch-action: pan-y;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  /* 横方向のはみ出しと、画面端をドラッグしたときの横揺れを防ぐ */
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  /* ページ上のタッチ操作は縦スクロールだけにする */
+  touch-action: pan-y;
 }
 
 /* bodyの基本設定（行間・フォント描画・高さ） */
 body {
-    min-height: 100dvh;
-    background-color: var(--color-background);
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-    color: var(--color-text);
-    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  min-height: 100dvh;
+  background-color: var(--color-background);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  color: var(--color-text);
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
 }
 
 /* メディア要素のはみ出し防止＆ブロック化 */
@@ -69,8 +69,8 @@ picture,
 video,
 canvas:not([hidden]),
 svg {
-    display: block;
-    max-width: 100%;
+  display: block;
+  max-width: 100%;
 }
 
 /* フォーム部品にフォント設定を継承させる */
@@ -78,7 +78,7 @@ input,
 button,
 textarea,
 select {
-    font: inherit;
+  font: inherit;
 }
 
 /* 長い単語やURLの枠外はみ出し防止 */
@@ -89,11 +89,12 @@ h3,
 h4,
 h5,
 h6 {
-    overflow-wrap: break-word;
+  overflow-wrap: break-word;
 }
+
 /* テキストの折り返しを美しくする（最新CSS機能） */
 p {
-    text-wrap: pretty;
+  text-wrap: pretty;
 }
 
 h1,
@@ -102,22 +103,23 @@ h3,
 h4,
 h5,
 h6 {
-    text-wrap: balance;
+  text-wrap: balance;
 }
 
 header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px;
-    background: var(--color-background);
-    & h1{
-        font-size: var(--text-lg);
-        color: var(--color-text);
-    }
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+  background: var(--color-background);
+
+  & h1 {
+    font-size: var(--text-lg);
+    color: var(--color-white);
+  }
 }
 
 .card-list {
@@ -142,6 +144,7 @@ header {
   justify-content: space-between;
   color: #fff;
 }
+
 .card-portrait {
   display: flex;
   flex-direction: column;
@@ -149,6 +152,7 @@ header {
   gap: 0;
   padding: 12px;
 }
+
 /* 吹き出しにセリフ入れる */
 .card-lines {
   position: relative;
@@ -158,11 +162,13 @@ header {
   background: #f2f2f2;
   overflow-wrap: anywhere;
 }
-.card-img + .card-lines {
+
+.card-img+.card-lines {
   margin-top: -14px;
   z-index: 1;
 }
-.card-img + .card-lines::after {
+
+.card-img+.card-lines::after {
   content: "";
   position: absolute;
   bottom: 100%;
@@ -201,40 +207,87 @@ header {
 
 .cat-fire {
   border: 4px solid var(--cat-fire);
+
   & .card-header {
     background-color: var(--cat-fire);
   }
 }
+
 .cat-water {
   border: 4px solid var(--cat-water);
+
   & .card-header {
     background-color: var(--cat-water);
   }
 }
+
 .cat-wind {
   border: 4px solid var(--cat-wind);
+
   & .card-header {
     background-color: var(--cat-wind);
   }
 }
+
 .cat-light {
   border: 4px solid var(--cat-light);
+
   & .card-header {
     background-color: var(--cat-light);
-    color:black;
+    color: black;
   }
 }
+
 .cat-dark {
   border: 4px solid var(--cat-dark);
+
   & .card-header {
     background-color: var(--cat-dark);
   }
 }
 
-footer{
+footer {
   display: flex;
   justify-content: center;
   padding: 5px;
   color: var(--color-gray-600);
   font-size: var(--text-xs);
+}
+
+.floating-add {
+  display: flex;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-primary);
+  & i{
+    font-size: x-large;
+    color: #fff;
+    text-align: center;
+  }
+}
+
+#character-dialog {
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+}
+
+#character-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+#close-form {
+  margin-top: 12px;
 }

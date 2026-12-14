@@ -1,3 +1,10 @@
+const characterDialog = document.getElementById('character-dialog');
+
+if (characterDialog) {
+    document.getElementById('open-form').addEventListener('click', () => characterDialog.showModal());
+    document.getElementById('close-form').addEventListener('click', () => characterDialog.close());
+}
+
 $(function () {
     // 共通設定（ここを変えるだけで全スライダーに一括反映される）
     const SLIDER_CONFIG = {

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" color="#15c27a" role="img" aria-labelledby="title">
+  <title id="title">風</title>
+  <path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" d="
+    M 23 33 H 50
+    C 56 33 59 29 59 24
+    C 59 19 55 16 51 16
+    M 12 50 H 73
+    C 81 50 87 44 87 36
+    C 87 29 82 24 76 24
+    M 23 67 H 61
+    C 67 67 71 71 71 76
+    C 71 81 67 85 62 85"/>
+</svg>
