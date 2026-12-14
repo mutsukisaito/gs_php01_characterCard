@@ -3,6 +3,7 @@
 !/.gitignore
 
 # ローカルで登録したデータと画像
+/storage/
 /public/data/chara.txt
 /public/data/.initialized
 /public/img/uploads/

@@ -14,7 +14,7 @@ function drawRadar(canvas) {
     }
 
     const centerX = 150;
-    const centerY = 112;
+    const centerY = 106;
     const radius = 70;
     const angles = labels.map((_, index) => -Math.PI / 2 + 2 * Math.PI * index / labels.length);
 
@@ -30,7 +30,8 @@ function drawRadar(canvas) {
         context.closePath();
     }
 
-    context.scale(canvas.width / 300, canvas.height / 220);
+    const scale = canvas.width / 300;
+    context.scale(scale, scale);
     context.strokeStyle = '#c8d0db';
 
     // 5段階の目盛りと、中心から各項目に伸びる軸を描く。

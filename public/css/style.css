@@ -197,7 +197,7 @@ header {
   flex-direction: column;
   align-items: center;
   gap: 0;
-  padding: 12px;
+  padding: 12px 12px 6px;
 }
 
 /* 吹き出しにセリフ入れる */
@@ -237,7 +237,7 @@ header {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 8px 16px;
 }
 
 .card-name {

@@ -45,7 +45,7 @@ foreach (characterLines() as $line) {
   $abilityDetails = [];
   foreach ($abilityLabels as $index => $label) {
     $value = $parts[$index] ?? '';
-    $score = in_array($value, ['1', '2', '3', '4', '5'], true) ? $value : '';
+    $score = in_array($value, CHARACTER_SCORES, true) ? $value : '';
     $abilityValues[] = $score;
     $abilityDetails[] = $label . ' ' . ($score !== '' ? $score . '/5' : '未設定');
   }
@@ -78,7 +78,7 @@ foreach (characterLines() as $line) {
         <p class="card-lines">{$catchphrase}</p>
       </div>
       <div class="card-body">
-        <canvas class="card-radar" width="600" height="440" role="img"
+        <canvas class="card-radar" width="600" height="404" role="img"
           aria-label="能力値。{$chartDescription}"
           data-labels="{$abilityAxes}" data-values="{$chartValues}" hidden></canvas>
         <p class="card-radar-values">{$chartDescription}</p>
@@ -126,9 +126,9 @@ foreach (characterLines() as $line) {
       </div>
       <form class="character-form" action="create.php" enctype="multipart/form-data" method="POST">
         <div class="character-form-row">
-          <label for="photo">画像 <small>2 MB以下</small></label>
+          <label for="photo">画像 <small>PNG・2 MB以下</small></label>
           <div>
-            <input id="photo" name="photo" type="file" accept="image/*" data-max-bytes="2000000"
+            <input id="photo" name="photo" type="file" accept="image/png,.png" data-max-bytes="2000000"
               aria-describedby="photo-error" required>
             <span id="photo-error" class="character-form-error" role="status"></span>
           </div>
@@ -190,7 +190,7 @@ foreach (characterLines() as $line) {
   </footer>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="js/form.js?v=<?= filemtime(__DIR__ . '/js/form.js') ?>"></script>
-  <script src="js/radar.js"></script>
+  <script src="js/radar.js?v=<?= filemtime(__DIR__ . '/js/radar.js') ?>"></script>
 </body>
 
 </html>
